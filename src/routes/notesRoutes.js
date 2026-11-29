@@ -42,8 +42,10 @@ router.post(
 
 router.patch(
   '/notes/:noteId',
-  celebrate(noteIdSchema),
-  celebrate(updateNoteSchema),
+  celebrate({
+    ...noteIdSchema,
+    ...updateNoteSchema,
+  }),
   updateNote,
 );
 
