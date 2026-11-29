@@ -3,10 +3,11 @@ import createHttpError from 'http-errors';
 
 import { Session } from '../models/session.js';
 import { User } from '../models/user.js';
+
 import {
-  clearSessionCookies,
   createSession,
   setSessionCookies,
+  clearSessionCookies,
 } from '../services/auth.js';
 
 // POST /auth/register
@@ -48,7 +49,10 @@ export const loginUser = async (req, res, next) => {
       throw createHttpError(401, 'Invalid credentials');
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      user.password,
+    );
 
     if (!isPasswordValid) {
       throw createHttpError(401, 'Invalid credentials');
@@ -69,7 +73,12 @@ export const loginUser = async (req, res, next) => {
 // POST /auth/refresh
 export const refreshUserSession = async (req, res, next) => {
   try {
-    const { sessionId, refreshToken } = req.cookies;
+    const { sessionId, refreshToken } = req.cookies ?? {};
+
+    if (!sessionId || !refreshToken) {
+      clearSessionCookies(res);
+      throw createHttpError(401, 'Session not found');
+    }
 
     const session = await Session.findOne({
       _id: sessionId,
@@ -77,10 +86,15 @@ export const refreshUserSession = async (req, res, next) => {
     });
 
     if (!session) {
+      clearSessionCookies(res);
       throw createHttpError(401, 'Session not found');
     }
 
     if (session.refreshTokenValidUntil < new Date()) {
+      await Session.deleteOne({ _id: session._id });
+
+      clearSessionCookies(res);
+
       throw createHttpError(401, 'Session token expired');
     }
 
@@ -101,7 +115,7 @@ export const refreshUserSession = async (req, res, next) => {
 // POST /auth/logout
 export const logoutUser = async (req, res, next) => {
   try {
-    const { sessionId } = req.cookies;
+    const { sessionId } = req.cookies ?? {};
 
     if (sessionId) {
       await Session.deleteOne({ _id: sessionId });

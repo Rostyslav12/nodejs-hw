@@ -12,6 +12,7 @@ import {
 import authenticate from '../middleware/authenticate.js';
 
 import {
+  getAllNotesSchema,
   createNoteSchema,
   updateNoteSchema,
   noteIdSchema,
@@ -21,7 +22,11 @@ const router = Router();
 
 router.use('/notes', authenticate);
 
-router.get('/notes', getAllNotes);
+router.get(
+  '/notes',
+  celebrate(getAllNotesSchema),
+  getAllNotes,
+);
 
 router.get(
   '/notes/:noteId',

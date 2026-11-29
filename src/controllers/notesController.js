@@ -27,20 +27,19 @@ export const getAllNotes = async (req, res, next) => {
       ];
     }
 
-    const notesQuery = Note.find(filter);
-
-    const [notes, totalItems] = await Promise.all([
-      notesQuery
+    const [notes, totalNotes] = await Promise.all([
+      Note.find(filter)
         .skip((Number(page) - 1) * Number(perPage))
         .limit(Number(perPage)),
+
       Note.countDocuments(filter),
     ]);
 
     res.status(200).json({
       page: Number(page),
       perPage: Number(perPage),
-      totalItems,
-      totalPages: Math.ceil(totalItems / Number(perPage)),
+      totalNotes,
+      totalPages: Math.ceil(totalNotes / Number(perPage)),
       notes,
     });
   } catch (error) {
@@ -94,7 +93,7 @@ export const updateNote = async (req, res, next) => {
       },
       req.body,
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
       },
     );
@@ -123,7 +122,7 @@ export const deleteNote = async (req, res, next) => {
       throw createHttpError(404, 'Note not found');
     }
 
-    res.status(204).send();
+    res.status(200).json(note);
   } catch (error) {
     next(error);
   }
