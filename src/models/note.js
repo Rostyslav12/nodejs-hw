@@ -1,5 +1,5 @@
+import { model, Schema } from 'mongoose';
 
-import { Schema, model } from 'mongoose';
 import { TAGS } from '../constants/tags.js';
 
 const noteSchema = new Schema(
@@ -8,10 +8,12 @@ const noteSchema = new Schema(
       type: String,
       required: true,
       trim: true,
+      minlength: 3,
+      maxlength: 50,
     },
     content: {
       type: String,
-      default: '',
+      required: true,
       trim: true,
     },
     tag: {
@@ -19,14 +21,16 @@ const noteSchema = new Schema(
       enum: TAGS,
       default: 'Todo',
     },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
   },
   {
     timestamps: true,
     versionKey: false,
   },
 );
-
-// Створюємо звичайний індекс для поля tag
-noteSchema.index({ tag: 1 });
 
 export const Note = model('Note', noteSchema);

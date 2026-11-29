@@ -1,10 +1,14 @@
+
 import { errors } from 'celebrate';
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express from 'express';
 
 import { connectMongoDB } from './db/connectMongoDB.js';
+
 import notesRoutes from './routes/notesRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 
 import errorHandler from './middleware/errorHandler.js';
 import logger from './middleware/logger.js';
@@ -16,9 +20,11 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use(cookieParser());
 app.use(logger);
 
 // Routes
+app.use(authRoutes);
 app.use(notesRoutes);
 
 // Celebrate validation errors
