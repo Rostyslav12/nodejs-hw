@@ -1,58 +1,42 @@
-import { Router } from 'express';
 import { celebrate } from 'celebrate';
+import { Router } from 'express';
 
 import {
+  createNote,
+  deleteNote,
   getAllNotes,
   getNoteById,
-  createNote,
   updateNote,
-  deleteNote,
 } from '../controllers/notesController.js';
 
 import { authenticate } from '../middleware/authenticate.js';
 
 import {
-  getAllNotesSchema,
   createNoteSchema,
-  updateNoteSchema,
+  getAllNotesSchema,
   noteIdSchema,
+  updateNoteSchema,
 } from '../validations/notesValidation.js';
 
 const router = Router();
 
 router.use('/notes', authenticate);
 
-router.get(
-  '/notes',
-  celebrate(getAllNotesSchema),
-  getAllNotes,
-);
+router.get('/notes', celebrate(getAllNotesSchema), getAllNotes);
 
-router.get(
-  '/notes/:noteId',
-  celebrate(noteIdSchema),
-  getNoteById,
-);
+router.get('/notes/:noteId', celebrate(noteIdSchema), getNoteById);
 
-router.post(
-  '/notes',
-  celebrate(createNoteSchema),
-  createNote,
-);
+router.post('/notes', celebrate(createNoteSchema), createNote);
 
 router.patch(
   '/notes/:noteId',
   celebrate({
-    ...noteIdSchema,
-    ...updateNoteSchema,
+    params: noteIdSchema.params,
+    body: updateNoteSchema.body,
   }),
   updateNote,
 );
 
-router.delete(
-  '/notes/:noteId',
-  celebrate(noteIdSchema),
-  deleteNote,
-);
+router.delete('/notes/:noteId', celebrate(noteIdSchema), deleteNote);
 
 export default router;
