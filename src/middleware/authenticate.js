@@ -3,7 +3,7 @@ import createHttpError from 'http-errors';
 import { Session } from '../models/session.js';
 import { User } from '../models/user.js';
 
-const authenticate = async (req, res, next) => {
+export const authenticate = async (req, res, next) => {
   try {
     const { accessToken, sessionId } = req.cookies ?? {};
 
@@ -37,5 +37,3 @@ const authenticate = async (req, res, next) => {
     next(error);
   }
 };
-
-export default authenticate;
