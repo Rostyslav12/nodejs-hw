@@ -1,3 +1,4 @@
+
 import { model, Schema } from 'mongoose';
 
 const userSchema = new Schema(
@@ -17,6 +18,11 @@ const userSchema = new Schema(
       required: true,
       minlength: 8,
     },
+    avatar: {
+      type: String,
+      default:
+        'https://ac.goit.global/fullstack/react/default-avatar.jpg',
+    },
   },
   {
     timestamps: true,
@@ -30,9 +36,7 @@ userSchema.methods.toJSON = function () {
 };
 
 userSchema.pre('save', function () {
-  if (!this.username) {
-    this.username = this.email;
-  }
+  this.username = this.email;
 });
 
 export const User = model('User', userSchema);
